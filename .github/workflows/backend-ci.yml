@@ -113,7 +113,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.GITOPS_REPOSITORY }}
+          repository: adityraj01/three-tier-deployment
           token: ${{ secrets.GITOPS_TOKEN }}
           path: gitops
 
