@@ -105,7 +105,7 @@ jobs:
            context: .
            file: ./DockerFile
            push: true
-           tags: ghcr.io/${{ github.repository_owner }}/exam-portal-backend:dev:${{ github.sha }}
+           tags: ghcr.io/${{ github.repository_owner }}/exam-portal-backend:dev-${{ github.sha }}
            labels: |
               org.opencontainers.image.source=https://github.com/${{ github.repository }}
 
@@ -118,11 +118,15 @@ jobs:
           path: gitops
 
       - name: Update Backend Image Tag in GitOps
+        if: github.event_name != 'pull_request'
+        env:
+          IMAGE_TAG: dev-${{ github.sha }}
         run: |
           cd gitops
-          yq -i '.backend.image.tag = "dev"' environments/dev/values.yaml
+          yq -i '.backend.image.tag = strenv(IMAGE_TAG)' environments/dev/values.yaml
 
       - name: Commit and Push GitOps Changes
+        if: github.event_name != 'pull_request'
         run: |
           cd gitops
           git config user.name "github-actions[bot]"
