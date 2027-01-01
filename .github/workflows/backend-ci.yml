@@ -105,6 +105,28 @@ jobs:
            context: .
            file: ./DockerFile
            push: true
-           tags: ghcr.io/${{ github.repository_owner }}/exam-portal-backend:dev
+           tags: ghcr.io/${{ github.repository_owner }}/exam-portal-backend:dev:${{ github.sha }}
            labels: |
               org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+      - name: Checkout GitOps Repository
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.GITOPS_REPOSITORY }}
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+
+      - name: Update Backend Image Tag in GitOps
+        run: |
+          cd gitops
+          yq -i '.backend.image.tag = "dev"' environments/dev/values.yaml
+
+      - name: Commit and Push GitOps Changes
+        run: |
+          cd gitops
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add environments/dev/values.yaml
+          git commit -m "Update backend image tag"
+          git push
